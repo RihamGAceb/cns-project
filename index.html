@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biometric Authentication System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface-light: #1a1d27;
+    --border: #2a2f3e;
+    --accent: #00e5a0;
+    --accent2: #3b82f6;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --purple: #9b59b6;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: 
+      linear-gradient(rgba(0, 229, 160, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 160, 0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .header h1 {
+    font-family: var(--mono);
+    font-size: clamp(20px, 5vw, 32px);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px 16px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    border: none;
+    background: transparent;
+  }
+
+  .tab:hover {
+    background: var(--surface-light);
+    color: var(--text);
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover {
+    border-color: rgba(0, 229, 160, 0.3);
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 4px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+    display: block;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .input-group label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    min-width: 100px;
+  }
+
+  input, select {
+    flex: 1;
+    min-width: 200px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0, 229, 160, 0.1);
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #00fbb8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 229, 160, 0.3); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  
+  .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #dc2626; transform: translateY(-1px); }
+  .btn-danger:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-success { background: var(--accent); color: #000; }
+  .btn-success:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-group { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 229, 160, 0.1); }
+
+  .mouse-area {
+    width: 100%;
+    height: 250px;
+    background: var(--bg);
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 14px;
+    transition: all 0.3s;
+    position: relative;
+    cursor: crosshair;
+    overflow: hidden;
+  }
+
+  .mouse-area.recording-active {
+    border-color: var(--danger);
+    background: rgba(239, 68, 68, 0.05);
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+  }
+
+  .mouse-trail {
+    position: absolute;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  .trail-point {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.7;
+    animation: fadeOut 1.5s forwards;
+  }
+
+  @keyframes fadeOut { to { opacity: 0; } }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .score-card {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .score-card .value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .score-card .label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .score-card.pass { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(0, 229, 160, 0.3); }
+  .score-card.pass .value { color: var(--accent); }
+  .score-card.fail { border-color: var(--danger); }
+  .score-card.fail .value { color: var(--danger); }
+
+  .verdict {
+    text-align: center;
+    padding: 20px;
+    border-radius: 14px;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    border: 2px solid;
+  }
+
+  .verdict.accept { background: rgba(0, 229, 160, 0.1); border-color: var(--accent); color: var(--accent); animation: pulse 2s infinite; }
+  .verdict.alert { background: rgba(239, 68, 68, 0.1); border-color: var(--danger); color: var(--danger); }
+  .verdict.waiting { background: rgba(100, 116, 139, 0.07); border-color: var(--border); color: var(--muted); }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+
+  .progress-bar-wrap {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .feature-item {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .feature-item .name {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .feature-item .value { font-size: 14px; font-family: var(--mono); color: var(--text); font-weight: 700; }
+
+  .log {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    max-height: 150px;
+    overflow-y: auto;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  .log-entry { margin-bottom: 6px; padding: 4px 8px; border-radius: 6px; }
+  .log-entry.ok { color: var(--accent); background: rgba(0, 229, 160, 0.08); }
+  .log-entry.error { color: var(--danger); background: rgba(239, 68, 68, 0.08); }
+  .log-entry.warning { color: var(--warn); background: rgba(245, 158, 11, 0.08); }
+
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; background: var(--muted); }
+  .status-dot.success { background: var(--accent); animation: blink 1.5s infinite; }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .counter { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 10px; display: flex; justify-content: space-between; }
+
+  .stats-dashboard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px; }
+  .stat-card { background: var(--surface-light); border-radius: 16px; padding: 20px; border: 1px solid var(--border); }
+  .stat-card h4 { font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+
+  .chart-container { position: relative; height: 260px; margin: 15px 0; background: var(--bg); border-radius: 12px; padding: 10px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .stat-badge { text-align: center; padding: 12px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border); }
+  .stat-badge .stat-value { font-size: 20px; font-weight: bold; font-family: var(--mono); color: var(--accent); }
+  .stat-badge .stat-label { font-size: 9px; font-weight: 600; color: var(--muted); margin-top: 5px; text-transform: uppercase; }
+
+  .instruction { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #93c5fd; margin-bottom: 16px; line-height: 1.6; }
+
+  /* Score history chart — keep from current UI */
+  .history-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 48px;
+    padding: 4px 0;
+    margin-top: 10px;
+  }
+  .history-bar {
+    flex: 1;
+    min-width: 8px;
+    border-radius: 3px 3px 0 0;
+    transition: height 0.3s, background 0.3s;
+  }
+
+  /* Lucide Icon override */
+  .icon {
+    width: 18px;
+    height: 18px;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  
+  .icon-small {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2;
+  }
+
+  .tab .icon {
+    stroke: var(--muted);
+    transition: stroke 0.2s;
+  }
+  .tab.active .icon {
+    stroke: #000;
+  }
+  .tab:hover .icon {
+    stroke: var(--text);
+  }
+
+  .session-badge .icon {
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+  }
+  
+  .verdict .icon {
+    width: 24px;
+    height: 24px;
+    margin-bottom: -4px;
+  }
+
+  /* Session status badge for mouse enrollment */
+  .session-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid;
+    margin: 4px 4px 4px 0;
+  }
+  .session-badge.done {
+    background: rgba(0, 229, 160, 0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .session-badge.pending {
+    background: rgba(100, 116, 139, 0.1);
+    border-color: var(--border);
+    color: var(--muted);
+  }
+  .session-badge.recording {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: var(--danger);
+    color: var(--danger);
+    animation: blink 1s infinite;
+  }
+
+  @media (max-width: 900px) {
+    .stats-dashboard { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+    .score-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .tabs { flex-direction: column; }
+    .tab { min-width: auto; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1><i data-lucide="shield-check" class="icon" style="width: 32px; height: 32px;"></i> Multi-Factor Biometric Authentication</h1>
+    <p>Password + Keystroke Dynamics + Mouse Movement Analysis | All factors required ≥ 0.60</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('enroll')"><i data-lucide="user-plus" class="icon"></i> 01 · Enroll</button>
+    <button class="tab" onclick="switchTab('login')"><i data-lucide="key-round" class="icon"></i> 02 · Authenticate</button>
+    <button class="tab" onclick="switchTab('stats')"><i data-lucide="bar-chart-3" class="icon"></i> 03 · Statistics</button>
+    <button class="tab" onclick="switchTab('howto')"><i data-lucide="info" class="icon"></i> 04 · How It Works</button>
+  </div>
+
+  <!-- ═══════════════════ ENROLL PANEL ═══════════════════ -->
+  <div id="panel-enroll" class="panel active">
+    <div class="card">
+      <div class="card-title"><i data-lucide="user" class="icon"></i> Step 1: Create Account</div>
+      <div class="input-group">
+        <label>Username</label>
+        <input type="text" id="enroll-username" placeholder="Choose a unique username" oninput="updateEnrollButton()" />
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="enroll-password" placeholder="Choose a strong password" oninput="updateEnrollButton()" />
+      </div>
+      <div class="instruction">
+        <strong>⚠️ Important:</strong> You must complete BOTH biometric enrollments below. 
+        The system requires <strong>200+ keystrokes</strong> and <strong>3 mouse sessions</strong> to create your unique biometric profile.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i data-lucide="keyboard" class="icon"></i> Step 2: Keystroke Enrollment</div>
+      <div class="instruction">
+        Type naturally in the box below. The system captures your unique typing rhythm including 
+        dwell time (how long you hold keys) and flight time (time between keys).
+      </div>
+      <textarea id="enroll-keystroke-box" 
+        placeholder="Type anything here naturally... The quick brown fox jumps over the lazy dog.&#10;Practice your natural typing rhythm. The more you type, the better your biometric profile."
+        oninput="onEnrollKeystrokeInput(event)"></textarea>
+      <div class="counter">
+        <span id="keystroke-counter">0 keystrokes captured</span>
+        <span id="keystroke-status" style="color: var(--warn);">⚠️ Need 200+ keystrokes</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i data-lucide="mouse-pointer-2" class="icon"></i> Step 3: Mouse Movement Enrollment — 3 Sessions</div>
+      <div class="instruction">
+        Record 3 sessions. Click Start, move naturally for ~30 sec, click Stop.
+        The system captures your unique movement patterns, speed, and acceleration.
+      </div>
+      <div id="mouse-session-badges" style="margin-bottom: 12px;">
+        <div class="session-badge pending" id="badge-1">○ Session 1</div>
+        <div class="session-badge pending" id="badge-2">○ Session 2</div>
+        <div class="session-badge pending" id="badge-3">○ Session 3</div>
+      </div>
+      <div class="mouse-area" id="enroll-mouse-area">
+        Move your mouse here
+        <div class="mouse-trail" id="enroll-mouse-trail"></div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="start-mouse-enroll" onclick="startMouseEnrollment()">▶ Start Session</button>
+        <button class="btn btn-danger" id="stop-mouse-enroll" onclick="stopMouseEnrollment()" disabled>⏹ Stop Session</button>
+      </div>
+      <div class="counter">
+        <span id="mouse-session-counter">Sessions recorded: 0/3</span>
+        <span id="mouse-status" style="color: var(--warn);">⚠️ Need 3 sessions</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="btn-group">
+        <button class="btn btn-success" id="enroll-btn" onclick="enrollUser()" disabled>✅ Complete Enrollment</button>
+        <button class="btn btn-secondary" onclick="clearEnrollment()">🗑 Clear All</button>
+      </div>
+    </div>
+
+    <div class="log" id="enroll-log">
+      <div class="log-entry">[Ready] Fill in credentials and complete both training sessions</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ AUTHENTICATION PANEL ═══════════════════ -->
+  <div id="panel-login" class="panel">
+    <div class="card">
+      <div class="card-title"><i data-lucide="lock" class="icon"></i> Step 1: Login</div>
+      <div class="input-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="Enter your username" oninput="checkEnrollmentStatus()" />
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" oninput="checkPasswordMatch()" />
+      </div>
+      <div id="user-status" class="instruction">
+        <span class="status-dot" id="status-dot"></span> Enter username to check enrollment status
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i data-lucide="keyboard" class="icon"></i> Step 2: Keystroke Verification</div>
+      <div class="instruction">
+        Start typing naturally. After every 20 keystrokes, your pattern is analyzed.
+        A moving average of the last 5 windows determines the verdict.
+      </div>
+      <textarea id="verify-keystroke-box" 
+        placeholder="Start typing here to verify your identity..."
+        oninput="onVerifyKeystrokeInput(event)"></textarea>
+      <div class="counter">
+        <span id="verify-keystroke-counter">0 / 20 keystrokes in window</span>
+        <span id="verify-keystroke-status">⏳ Waiting for keystrokes</span>
+      </div>
+      <div id="score-history-chart" class="history-chart">
+        <!-- Bars will be added here -->
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i data-lucide="mouse-pointer-2" class="icon"></i> Step 3: Mouse Movement Verification</div>
+      <div class="instruction">
+        Move your mouse naturally in the area below for 30 seconds, then click "Stop & Verify".
+      </div>
+      <div class="mouse-area" id="verify-mouse-area">
+        Move your mouse here to authenticate
+        <div class="mouse-trail" id="verify-mouse-trail"></div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="start-mouse-verify" onclick="startMouseVerification()">▶ Start Session</button>
+        <button class="btn btn-danger" id="stop-mouse-verify" onclick="stopMouseVerification()" disabled>⏹ Stop & Verify</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i data-lucide="clipboard-check" class="icon"></i> Authentication Results</div>
+      
+      <div class="score-grid">
+        <div class="score-card" id="password-card">
+          <div class="value" id="password-score">—</div>
+          <div class="label">Password Match</div>
+        </div>
+        <div class="score-card" id="keystroke-card">
+          <div class="value" id="keystroke-score">—</div>
+          <div class="label">Keystroke Score</div>
+        </div>
+        <div class="score-card" id="mouse-card">
+          <div class="value" id="mouse-score">—</div>
+          <div class="label">Mouse Score</div>
+        </div>
+        <div class="score-card" id="combined-card">
+          <div class="value" id="combined-score">—</div>
+          <div class="label">Combined Score</div>
+        </div>
+      </div>
+
+      <div class="verdict waiting" id="overall-verdict">⏳ COMPLETE ALL FACTORS</div>
+      
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span> Password Match</span>
+          <span id="password-pct">—</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="password-fill" style="width:0%; background: var(--accent2);"></div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span>⌨ Keystroke Match <span style="color: var(--accent);">(need ≥ 0.60)</span></span>
+          <span id="keystroke-pct">—</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="keystroke-fill" style="width:0%; background: var(--accent);"></div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span>🖱 Mouse Match <span style="color: var(--accent2);">(need ≥ 0.60)</span></span>
+          <span id="mouse-pct">—</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="mouse-fill" style="width:0%; background: var(--accent2);"></div>
+        </div>
+      </div>
+
+      <div class="feature-grid" id="keystroke-features">
+        <div style="color: var(--muted); grid-column: span 3; text-align: center; font-size: 12px;">Keystroke features will appear here after analysis</div>
+      </div>
+      
+      <div class="feature-grid" id="mouse-features" style="margin-top: 10px;">
+        <div style="color: var(--muted); grid-column: span 3; text-align: center; font-size: 12px;">Mouse features will appear here after analysis</div>
+      </div>
+    </div>
+
+    <div class="log" id="verify-log">
+      <div class="log-entry">[Ready] Enter credentials and complete both biometric tests</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ STATISTICS PANEL ═══════════════════ -->
+  <div id="panel-stats" class="panel">
+    <div class="card">
+      <div class="card-title"><i data-lucide="bar-chart-3" class="icon"></i> Biometric Statistics Dashboard</div>
+      <div class="input-group">
+        <label>Select User</label>
+        <select id="stats-user-select" onchange="loadUserStats()">
+          <option value="">-- Select a user --</option>
+        </select>
+      </div>
+      <div id="stats-content">
+        <div class="instruction">Select a user to view their unique biometric statistics and behavioral patterns.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ HOW IT WORKS PANEL ═══════════════════ -->
+  <div id="panel-howto" class="panel">
+    <div class="card">
+      <div class="card-title"><i data-lucide="book-open" class="icon"></i> How Multi-Factor Biometric Authentication Works</div>
+      <div style="font-size: 14px; line-height: 1.8;">
+        <h4 style="color: var(--accent); margin: 20px 0 10px;"><i data-lucide="target" class="icon icon-small"></i> Overview</h4>
+        <p>This system uses <strong>three independent factors</strong> to verify your identity. Even if someone knows your password, they cannot replicate your unique physical behavior.</p>
+        <ul style="margin-left: 20px; margin-top: 10px;">
+          <li><strong style="color: var(--accent2);">Knowledge Factor:</strong> Traditional Password (something you know)</li>
+          <li><strong style="color: var(--accent);">Behavioral Factor 1:</strong> Keystroke Dynamics (how you type)</li>
+          <li><strong style="color: var(--accent2);">Behavioral Factor 2:</strong> Mouse Movement Analysis (how you move)</li>
+        </ul>
+
+        <h4 style="color: var(--accent); margin: 25px 0 10px;"><i data-lucide="keyboard" class="icon icon-small"></i> Keystroke Dynamics (21 Features)</h4>
+        <p>The system records millisecond-precision timestamps of every key press and release to extract unique patterns:</p>
+        <ul style="margin-left: 20px; margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted);">
+          <li>Dwell Time (D): Duration a key is held down</li>
+          <li>Flight Time (F): Interval between consecutive key presses</li>
+          <li>Rhythm & Speed: Variations in typing cadence and characters per second</li>
+        </ul>
+
+        <h4 style="color: var(--accent2); margin: 25px 0 10px;"><i data-lucide="mouse-pointer-2" class="icon icon-small"></i> Mouse Movement Analysis (21 Features)</h4>
+        <p>The system analyzes your motor control and spatial interaction patterns:</p>
+        <ul style="margin-left: 20px; margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted);">
+          <li>Velocity & Acceleration: How fast you move and change speed</li>
+          <li>Trajectory Curvature: The unique "arc" of your movements</li>
+          <li>Pause behavior & Jitter: Micro-hesitations and motor stability</li>
+        </ul>
+
+        <h4 style="color: var(--warn); margin: 25px 0 10px;"><i data-lucide="cpu" class="icon icon-small"></i> Machine Learning Model</h4>
+        <p>The system uses <strong>Isolation Forest</strong> and <strong>One-Class SVM</strong> algorithms. These models are "anomaly detectors" — they learn only YOUR behavior and flag anything else as a potential threat.</p>
+
+        <h4 style="color: var(--accent); margin: 25px 0 10px;"><i data-lucide="scale" class="icon icon-small"></i> Multi-Factor Decision Logic</h4>
+        <div class="instruction" style="margin: 15px 0;">
+          <strong>Access is granted ONLY when ALL THREE factors pass:</strong><br><br>
+          • Password Match = 1.0 (Correct)<br>
+          • Keystroke Score ≥ 0.60 (Moving Average of last 5 windows)<br>
+          • Mouse Score ≥ 0.60 (Verified Session)<br><br>
+          <strong>Combined Score = (Password × 0.3) + (Keystroke × 0.35) + (Mouse × 0.35)</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = 'http://127.0.0.1:5000';
+const BIOMETRIC_THRESHOLD = 0.60;
+const KEYSTROKE_WINDOW    = 20;
+
+// ── State variables ──────────────────────────────────────────
+let enrollKeystrokes       = [];
+let verifyKeystrokeBuffer  = [];
+let lastPressTime          = {};
+let mouseEnrollSessions    = [];       // array of session event arrays (max 3)
+let currentMouseSession    = [];       // events being recorded right now
+let isRecordingMouse       = false;
+let mouseSessionTimer      = null;
+let currentMouseTestSession= [];
+let isTestingMouse         = false;
+let scoreHistory           = [];       // for the bar histogram
+let currentKeystrokeScore  = 0;
+let currentMouseScore      = 0;
+let isPasswordCorrect      = false;
+
+// Chart instances
+let ksRadarChart=null, ksTrendChart=null, mouseBarChart=null, mouseTrendChart=null;
+
+// ── Navigation ────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+  
+  if (name === 'stats') loadUserListForStats();
+  if (name === 'login') checkEnrollmentStatus();
+}
+
+function appendLog(logId, msg, type='') {
+  const log = document.getElementById(logId);
+  const now = new Date().toLocaleTimeString('en', { hour12: false });
+  const div = document.createElement('div');
+  div.className = `log-entry ${type}`;
+  div.textContent = `[${now}] ${msg}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ── Enrollment Logic ──────────────────────────────────────────
+function onEnrollKeystrokeInput(e) { /* captured by key listeners */ }
+
+document.addEventListener('keydown', (e) => {
+  if (document.activeElement.id === 'enroll-keystroke-box') {
+    if (e.repeat) return;
+    lastPressTime[e.code] = performance.now();
+  }
+  if (document.activeElement.id === 'verify-keystroke-box') {
+    if (e.repeat) return;
+    lastPressTime[e.code + '_verify'] = performance.now();
+  }
+});
+
+document.addEventListener('keyup', (e) => {
+  if (document.activeElement.id === 'enroll-keystroke-box') {
+    const press = lastPressTime[e.code];
+    if (!press) return;
+    const letter = e.key.length === 1 ? e.key : null;
+    if (!letter) return;
+    enrollKeystrokes.push({ letter, press_time: press, release_time: performance.now() });
+    updateEnrollKeystrokeUI();
+  }
+  if (document.activeElement.id === 'verify-keystroke-box') {
+    const press = lastPressTime[e.code + '_verify'];
+    if (!press) return;
+    const letter = e.key.length === 1 ? e.key : null;
+    if (!letter) return;
+    verifyKeystrokeBuffer.push({ letter, press_time: press, release_time: performance.now() });
+    updateVerifyKeystrokeUI();
+  }
+});
+
+function updateEnrollKeystrokeUI() {
+  const n = enrollKeystrokes.length;
+  document.getElementById('keystroke-counter').textContent = `${n} keystrokes captured`;
+  const status = document.getElementById('keystroke-status');
+  if (n >= 200) {
+    status.innerHTML = '✅ Sufficient (200+)';
+    status.style.color = 'var(--accent)';
+  } else {
+    status.innerHTML = `⚠️ Need ${200-n} more`;
+    status.style.color = 'var(--warn)';
+  }
+  updateEnrollButton();
+}
+
+function updateEnrollButton() {
+  const user = document.getElementById('enroll-username').value.trim();
+  const pass = document.getElementById('enroll-password').value.trim();
+  const ksOk = enrollKeystrokes.length >= 200;
+  const msOk = mouseEnrollSessions.length >= 3;
+  const btn = document.getElementById('enroll-btn');
+  btn.disabled = !(user && pass && ksOk && msOk);
+}
+
+// ── Mouse Enrollment ──────────────────────────────────────────
+function startMouseEnrollment() {
+  if (mouseEnrollSessions.length >= 3) return;
+  currentMouseSession = [];
+  isRecordingMouse = true;
+  document.getElementById('enroll-mouse-area').classList.add('recording-active');
+  document.getElementById('enroll-mouse-trail').innerHTML = '';
+  
+  const currentIdx = mouseEnrollSessions.length + 1;
+  updateSessionBadge(currentIdx, 'recording');
+  
+  document.getElementById('start-mouse-enroll').disabled = true;
+  document.getElementById('stop-mouse-enroll').disabled = false;
+  
+  appendLog('enroll-log', `Recording mouse session ${currentIdx}/3...`, 'warning');
+  mouseSessionTimer = setTimeout(stopMouseEnrollment, 30000);
+}
+
+function stopMouseEnrollment() {
+  if (!isRecordingMouse) return;
+  isRecordingMouse = false;
+  clearTimeout(mouseSessionTimer);
+  document.getElementById('enroll-mouse-area').classList.remove('recording-active');
+  document.getElementById('start-mouse-enroll').disabled = false;
+  document.getElementById('stop-mouse-enroll').disabled = true;
+  
+  const currentIdx = mouseEnrollSessions.length + 1;
+  if (currentMouseSession.length >= 100) {
+    mouseEnrollSessions.push([...currentMouseSession]);
+    updateSessionBadge(currentIdx, 'done', currentMouseSession.length);
+    appendLog('enroll-log', `✓ Session ${currentIdx} saved (${currentMouseSession.length} events)`, 'ok');
+  } else {
+    updateSessionBadge(currentIdx, 'pending');
+    appendLog('enroll-log', `⚠ Session ${currentIdx} too short/insufficient movement`, 'error');
+  }
+  
+  updateMouseEnrollUI();
+}
+
+function updateSessionBadge(num, state, count=0) {
+  const b = document.getElementById(`badge-${num}`);
+  b.className = `session-badge ${state}`;
+  if (state === 'done') {
+    b.innerHTML = `<i data-lucide="check-circle" class="icon"></i> Session ${num} (${count} pts)`;
+  } else if (state === 'recording') {
+    b.innerHTML = `<i data-lucide="loader" class="icon" style="animation: spin 2s linear infinite"></i> Recording...`;
+  } else {
+    b.innerHTML = `<i data-lucide="circle" class="icon"></i> Session ${num}`;
+  }
+  lucide.createIcons();
+}
+
+function updateMouseEnrollUI() {
+  const n = mouseEnrollSessions.length;
+  document.getElementById('mouse-session-counter').textContent = `Sessions recorded: ${n}/3`;
+  const status = document.getElementById('mouse-status');
+  if (n >= 3) {
+    status.innerHTML = '✅ Sufficient (3 sessions)';
+    status.style.color = 'var(--accent)';
+  } else {
+    status.innerHTML = `⚠️ Need ${3-n} more sessions`;
+    status.style.color = 'var(--warn)';
+  }
+  updateEnrollButton();
+}
+
+function recordMouseEvent(e, areaId, trailId, sessionArr, activeFlag) {
+  if (!activeFlag) return;
+  const area = document.getElementById(areaId);
+  const rect = area.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  
+  sessionArr.push({
+    event_type: e.type,
+    x: Math.round(x),
+    y: Math.round(y),
+    t: performance.now()
+  });
+  
+  if (e.type === 'mousemove') drawTrail(x, y, trailId);
+}
+
+function drawTrail(x, y, containerId) {
+  const container = document.getElementById(containerId);
+  const dot = document.createElement('div');
+  dot.className = 'trail-point';
+  dot.style.left = `${x}px`;
+  dot.style.top = `${y}px`;
+  container.appendChild(dot);
+  setTimeout(() => dot.remove(), 1500);
+}
+
+document.getElementById('enroll-mouse-area').addEventListener('mousemove', (e) => {
+  if (!isRecordingMouse) return;
+  recordMouseEvent(e, 'enroll-mouse-area', 'enroll-mouse-trail', currentMouseSession, isRecordingMouse);
+});
+['mousedown', 'mouseup'].forEach(evt => {
+  document.getElementById('enroll-mouse-area').addEventListener(evt, (e) => {
+    if (!isRecordingMouse) return;
+    recordMouseEvent(e, 'enroll-mouse-area', 'enroll-mouse-trail', currentMouseSession, isRecordingMouse);
+  });
+});
+
+async function enrollUser() {
+  const userId = document.getElementById('enroll-username').value.trim();
+  const password = document.getElementById('enroll-password').value.trim();
+  
+  const btn = document.getElementById('enroll-btn');
+  btn.disabled = true;
+  btn.textContent = 'Enrolling...';
+  
+  try {
+    // 1. Password
+    await fetch(`${API}/auth/password/save`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({user_id: userId, password_hash: btoa(password)})
+    });
+    
+    // 2. Keystroke
+    const resKs = await fetch(`${API}/enroll`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({user_id: userId, keystrokes: enrollKeystrokes})
+    });
+    const dataKs = await resKs.json();
+    if (dataKs.status === 'enrolled') appendLog('enroll-log', '✓ Keystroke model trained', 'ok');
+    
+    // 3. Mouse sessions
+    for (let i=0; i<mouseEnrollSessions.length; i++) {
+      await fetch(`${API}/mouse/enroll`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({user_id: userId, events: mouseEnrollSessions[i]})
+      });
+    }
+    appendLog('enroll-log', '✓ Mouse profile trained', 'ok');
+    
+    // 4. Update stats base
+    await fetch(`${API}/stats/update`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({user_id: userId, keystroke_count: enrollKeystrokes.length, mouse_sessions: 3})
+    });
+    
+    appendLog('enroll-log', `🎉 USER "${userId}" enrolled successfully!`, 'ok');
+    btn.textContent = '✅ Enrolled';
+    loadUserListForStats();
+  } catch (err) {
+    appendLog('enroll-log', `✗ Enrollment failed: ${err.message}`, 'error');
+    btn.disabled = false;
+    btn.textContent = 'Retry Enrollment';
+  }
+}
+
+function clearEnrollment() {
+  enrollKeystrokes = [];
+  mouseEnrollSessions = [];
+  currentMouseSession = [];
+  isRecordingMouse = false;
+  clearTimeout(mouseSessionTimer);
+  
+  document.getElementById('enroll-username').value = '';
+  document.getElementById('enroll-password').value = '';
+  document.getElementById('enroll-keystroke-box').value = '';
+  document.getElementById('enroll-mouse-trail').innerHTML = '';
+  
+  [1,2,3].forEach(i => updateSessionBadge(i, 'pending'));
+  updateEnrollKeystrokeUI();
+  updateMouseEnrollUI();
+  appendLog('enroll-log', 'Cleared all fields.', 'warning');
+}
+
+// ── Authentication Logic ──────────────────────────────────────
+async function checkEnrollmentStatus() {
+  const userId = document.getElementById('login-username').value.trim();
+  if (!userId) return;
+  const statusEl = document.getElementById('user-status');
+  const dot = document.getElementById('status-dot');
+  
+  try {
+    const [ks, ms] = await Promise.all([
+      fetch(`${API}/status/${userId}`).then(r => r.json()),
+      fetch(`${API}/mouse/status/${userId}`).then(r => r.json())
+    ]);
+    
+    if (ks.enrolled && ms.enrolled) {
+      dot.className = 'status-dot success';
+      statusEl.innerHTML = `<span class="status-dot success"></span> ✅ User "${userId}" enrolled for keystroke + mouse`;
+    } else {
+      dot.className = 'status-dot';
+      let missing = [];
+      if (!ks.enrolled) missing.push('keystroke');
+      if (!ms.enrolled) missing.push('mouse');
+      statusEl.innerHTML = `<span class="status-dot"></span> ❌ Missing enrollment for: ${missing.join(', ')}`;
+    }
+  } catch(e) {
+    statusEl.textContent = '⚠ Cannot connect to server';
+  }
+}
+
+async function checkPasswordMatch() {
+  const userId = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!userId || !password) return;
+  
+  try {
+    const res = await fetch(`${API}/auth/password/check`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({user_id: userId, password_hash: btoa(password)})
+    });
+    const data = await res.json();
+    isPasswordCorrect = data.match;
+    updateAuthenticationResult();
+  } catch(e) {}
+}
+
+function updateVerifyKeystrokeUI() {
+  const n = verifyKeystrokeBuffer.length;
+  document.getElementById('verify-keystroke-counter').textContent = `${n} / 20 keystrokes in window`;
+  if (n >= 20) {
+    const win = [...verifyKeystrokeBuffer];
+    verifyKeystrokeBuffer = [];
+    scoreKeystrokeWindow(win);
+  }
+}
+
+async function scoreKeystrokeWindow(events) {
+  const userId = document.getElementById('login-username').value.trim();
+  if (!userId) return;
+  
+  try {
+    const res = await fetch(`${API}/score`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({user_id: userId, keystrokes: events})
+    });
+    const data = await res.json();
+    if (data.status === 'scored') {
+      currentKeystrokeScore = data.avg_norm;
+      scoreHistory.push({val: data.avg_norm, decision: data.decision});
+      if (scoreHistory.length > 20) scoreHistory.shift();
+      
+      renderScoreHistory();
+      updateKeystrokeDisplay(data.avg_norm, data.features, data.decision);
+      
+      // Record stat
+      fetch(`${API}/stats/record`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({user_id: userId, modality: 'keystroke', score: data.avg_norm, features: data.features})
+      });
+      
+      updateAuthenticationResult();
+      appendLog('verify-log', `[KS] window scored: ${data.avg_norm.toFixed(3)} → ${data.decision}`, data.decision === 'ACCEPT' ? 'ok' : 'error');
+    }
+  } catch(e) {
+    appendLog('verify-log', `[KS] error: ${e.message}`, 'error');
+  }
+}
+
+function renderScoreHistory() {
+  const chart = document.getElementById('score-history-chart');
+  chart.innerHTML = '';
+  scoreHistory.forEach(entry => {
+    const bar = document.createElement('div');
+    bar.className = 'history-bar';
+    bar.style.height = Math.max(10, Math.round(entry.val * 100)) + '%';
+    bar.style.background = entry.decision === 'ACCEPT' ? 'var(--accent)' : 'var(--danger)';
+    chart.appendChild(bar);
+  });
+}
+
+function updateKeystrokeDisplay(score, features, decision) {
+  document.getElementById('keystroke-score').textContent = score.toFixed(3);
+  document.getElementById('keystroke-fill').style.width = (score * 100) + '%';
+  document.getElementById('keystroke-pct').textContent = (score * 100).toFixed(0) + '%';
+  
+  const card = document.getElementById('keystroke-card');
+  card.className = 'score-card ' + (decision === 'ACCEPT' ? 'pass' : 'fail');
+  
+  const grid = document.getElementById('keystroke-features');
+  grid.innerHTML = '';
+  const show = ['dwell_mean', 'flight_mean', 'typing_speed', 'pause_rate'];
+  show.forEach(f => {
+    if (features[f]) {
+      const div = document.createElement('div');
+      div.className = 'feature-item';
+      div.innerHTML = `<div class="name">${f}</div><div class="value">${features[f]}</div>`;
+      grid.appendChild(div);
+    }
+  });
+}
+
+// ── Mouse Verification ────────────────────────────────────────
+function startMouseVerification() {
+  const userId = document.getElementById('login-username').value.trim();
+  if (!userId) return appendLog('verify-log', 'Enter username first', 'warning');
+  
+  currentMouseTestSession = [];
+  isTestingMouse = true;
+  document.getElementById('verify-mouse-area').classList.add('recording-active');
+  document.getElementById('verify-mouse-trail').innerHTML = '';
+  
+  document.getElementById('start-mouse-verify').disabled = true;
+  document.getElementById('stop-mouse-verify').disabled = false;
+  
+  appendLog('verify-log', 'Recording mouse test session (30 sec)...', '');
+  mouseSessionTimer = setTimeout(stopMouseVerification, 30000);
+}
+
+function stopMouseVerification() {
+  if (!isTestingMouse) return;
+  isTestingMouse = false;
+  clearTimeout(mouseSessionTimer);
+  document.getElementById('verify-mouse-area').classList.remove('recording-active');
+  document.getElementById('start-mouse-verify').disabled = false;
+  document.getElementById('stop-mouse-verify').disabled = true;
+  
+  if (currentMouseTestSession.length >= 50) {
+    appendLog('verify-log', `✓ Captured ${currentMouseTestSession.length} events. Scoring...`, 'ok');
+    scoreMouseSession(currentMouseTestSession);
+  } else {
+    appendLog('verify-log', '⚠ Test too short. Move more.', 'error');
+  }
+}
+
+document.getElementById('verify-mouse-area').addEventListener('mousemove', (e) => {
+  if (!isTestingMouse) return;
+  recordMouseEvent(e, 'verify-mouse-area', 'verify-mouse-trail', currentMouseTestSession, isTestingMouse);
+});
+
+async function scoreMouseSession(events) {
+  const userId = document.getElementById('login-username').value.trim();
+  try {
+    const res = await fetch(`${API}/mouse/score`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({user_id: userId, events: events})
+    });
+    const data = await res.json();
+    if (data.status === 'scored') {
+      currentMouseScore = data.avg_norm;
+      updateMouseDisplay(data.avg_norm, data.features || {}, data.decision);
+      
+      fetch(`${API}/stats/record`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({user_id: userId, modality: 'mouse', score: data.avg_norm, features: data.features})
+      });
+      
+      updateAuthenticationResult();
+      appendLog('verify-log', `[MS] score: ${data.avg_norm.toFixed(3)} → ${data.decision}`, data.decision === 'ACCEPT' ? 'ok' : 'error');
+    }
+  } catch(e) {
+    appendLog('verify-log', `[MS] error: ${e.message}`, 'error');
+  }
+}
+
+function updateMouseDisplay(score, features, decision) {
+  document.getElementById('mouse-score').textContent = score.toFixed(3);
+  document.getElementById('mouse-fill').style.width = (score * 100) + '%';
+  document.getElementById('mouse-pct').textContent = (score * 100).toFixed(0) + '%';
+  
+  const card = document.getElementById('mouse-card');
+  card.className = 'score-card ' + (decision === 'ACCEPT' ? 'pass' : 'fail');
+  
+  const grid = document.getElementById('mouse-features');
+  grid.innerHTML = '';
+  // Features map from app.py: speed_mean, total_dist, clicks, duration
+  const mapping = { 'speed_mean':'speed', 'total_dist':'dist', 'clicks':'clicks', 'duration':'sec' };
+  // Wait, I should use the actual names from UIFinal request
+  const show = ['speed_mean', 'total_distance', 'click_count', 'session_duration'];
+  show.forEach(f => {
+    let val = features[f] !== undefined ? features[f] : '—';
+    const div = document.createElement('div');
+    div.className = 'feature-item';
+    div.innerHTML = `<div class="name">${f.replace('_',' ')}</div><div class="value">${val}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+// ── Combined Verdict ──────────────────────────────────────────
+function updateAuthenticationResult() {
+  const pScore = isPasswordCorrect ? 1.0 : 0.0;
+  const ksScore = currentKeystrokeScore;
+  const msScore = currentMouseScore;
+  
+  const combined = (pScore * 0.3) + (ksScore * 0.35) + (msScore * 0.35);
+  
+  document.getElementById('password-score').textContent = pScore.toFixed(1);
+  document.getElementById('password-fill').style.width = (pScore * 100) + '%';
+  document.getElementById('password-pct').textContent = (pScore * 100).toFixed(0) + '%';
+  
+  document.getElementById('combined-score').textContent = combined.toFixed(3);
+  
+  const pCard = document.getElementById('password-card');
+  pCard.className = 'score-card ' + (isPasswordCorrect ? 'pass' : 'fail');
+  
+  const cCard = document.getElementById('combined-card');
+  const verdict = document.getElementById('overall-verdict');
+  
+  const ksOk = ksScore >= BIOMETRIC_THRESHOLD;
+  const msOk = msScore >= BIOMETRIC_THRESHOLD;
+  
+  if (isPasswordCorrect && ksOk && msOk) {
+    cCard.className = 'score-card pass';
+    verdict.className = 'verdict accept';
+    verdict.innerHTML = `<i data-lucide="shield-check" class="icon"></i> ACCESS GRANTED — VERIFIED USER`;
+  } else {
+    cCard.className = 'score-card fail';
+    verdict.className = 'verdict alert';
+    
+    let reasons = [];
+    if (!isPasswordCorrect) reasons.push('wrong password');
+    if (!ksOk && ksScore > 0) reasons.push('keystroke mismatch');
+    if (!msOk && msScore > 0) reasons.push('mouse mismatch');
+    
+    const reasonStr = reasons.length ? ` (${reasons.join(', ')})` : '';
+    verdict.innerHTML = `<i data-lucide="shield-alert" class="icon"></i> ACCESS DENIED${reasonStr}`;
+    if (!reasons.length) verdict.innerHTML = `<i data-lucide="clock" class="icon"></i> COMPLETE ALL FACTORS`;
+  }
+  lucide.createIcons();
+}
+
+// ── Statistics ────────────────────────────────────────────────
+async function loadUserListForStats() {
+  try {
+    const res = await fetch(`${API}/stats/users`);
+    const data = await res.json();
+    const select = document.getElementById('stats-user-select');
+    const current = select.value;
+    select.innerHTML = '<option value="">-- Select a user --</option>';
+    data.users.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u; opt.textContent = u;
+      select.appendChild(opt);
+    });
+    if (current && data.users.includes(current)) select.value = current;
+  } catch(e) {}
+}
+
+async function loadUserStats() {
+  const userId = document.getElementById('stats-user-select').value;
+  const container = document.getElementById('stats-content');
+  if (!userId) return container.innerHTML = '<div class="instruction">Select a user to view statistics.</div>';
+  
+  try {
+    const res = await fetch(`${API}/stats/${userId}`);
+    const data = await res.json();
+    
+    const ksFeats = data.keystroke_features || {};
+    const msFeats = data.mouse_features || {};
+
+    container.innerHTML = `
+      <div class="stats-dashboard">
+        <div class="stat-card">
+          <h4><i data-lucide="keyboard" class="icon"></i> Keystroke Analysis</h4>
+          <div class="chart-container"><canvas id="ksRadarChart"></canvas></div>
+          <div class="stats-row">
+            <div class="stat-badge"><div class="stat-value">${Math.round(ksFeats.dwell_mean || 0)}</div><div class="stat-label">Avg Dwell (ms)</div></div>
+            <div class="stat-badge"><div class="stat-value">${Math.round(ksFeats.flight_mean || 0)}</div><div class="stat-label">Avg Flight (ms)</div></div>
+            <div class="stat-badge"><div class="stat-value">${(ksFeats.typing_speed || 0).toFixed(1)}</div><div class="stat-label">Speed (cps)</div></div>
+          </div>
+          <div class="chart-container" style="height:150px"><canvas id="ksTrendChart"></canvas></div>
+        </div>
+        <div class="stat-card">
+          <h4><i data-lucide="mouse-pointer-2" class="icon"></i> Mouse Analysis</h4>
+          <div class="chart-container"><canvas id="mouseBarChart"></canvas></div>
+          <div class="stats-row">
+            <div class="stat-badge"><div class="stat-value">${Math.round(msFeats.speed_mean || 0)}</div><div class="stat-label">Speed (px/s)</div></div>
+            <div class="stat-badge"><div class="stat-value">${Math.round(msFeats.total_dist || 0)}</div><div class="stat-label">Distance (px)</div></div>
+            <div class="stat-badge"><div class="stat-value">${msFeats.clicks || 0}</div><div class="stat-label">Clicks</div></div>
+          </div>
+          <div class="chart-container" style="height:150px"><canvas id="mouseTrendChart"></canvas></div>
+        </div>
+        <div class="stat-card" style="grid-column: span 2">
+          <h4><i data-lucide="bar-chart-3" class="icon"></i> Summary</h4>
+          <div class="stats-row">
+            <div class="stat-badge"><div class="stat-value">${data.total_keystroke_tests || 0}</div><div class="stat-label">KS Tests</div></div>
+            <div class="stat-badge"><div class="stat-value">${data.total_mouse_tests || 0}</div><div class="stat-label">MS Tests</div></div>
+            <div class="stat-badge"><div class="stat-value" style="font-size:12px">${data.enrolled_at || 'N/A'}</div><div class="stat-label">Enrolled</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+    lucide.createIcons();
+    renderCharts(data);
+  } catch(e) {
+    container.innerHTML = `<div class="instruction" style="color:var(--danger)">Error loading stats: ${e.message}</div>`;
+  }
+}
+
+function renderCharts(data) {
+  const ksFeats = data.keystroke_features || {};
+  const msFeats = data.mouse_features || {};
+  const ksScores = data.keystroke_scores || [];
+  const msScores = data.mouse_scores || [];
+
+  const ctxRadar = document.getElementById('ksRadarChart').getContext('2d');
+  if (ksRadarChart) ksRadarChart.destroy();
+  ksRadarChart = new Chart(ctxRadar, {
+    type: 'radar',
+    data: {
+      labels: ['Dwell', 'Flight', 'Speed', 'Pause Rate'],
+      datasets: [{
+        label: 'Features',
+        data: [
+          (ksFeats.dwell_mean || 100) / 2,
+          (ksFeats.flight_mean || 200) / 4,
+          (ksFeats.typing_speed || 5) * 10,
+          (ksFeats.pause_rate || 0.1) * 500
+        ],
+        borderColor: '#00e5a0', backgroundColor: 'rgba(0, 229, 160, 0.2)'
+      }]
+    },
+    options: { scales: { r: { beginAtZero: true, grid: {color:'#2a2f3e'}, angleLines: {color:'#2a2f3e'} } }, plugins: { legend: { display: false } } }
+  });
+
+  const ctxKsTrend = document.getElementById('ksTrendChart').getContext('2d');
+  if (ksTrendChart) ksTrendChart.destroy();
+  ksTrendChart = new Chart(ctxKsTrend, {
+    type: 'line',
+    data: {
+      labels: ksScores.map((_, i) => i + 1),
+      datasets: [{ label: 'KS Score', data: ksScores, borderColor: '#00e5a0', tension: 0.3, fill: true, backgroundColor: 'rgba(0,229,160,0.1)' }]
+    },
+    options: { scales: { y: { min: 0, max: 1 }, x: { display: false } }, plugins: { legend: { display: false } } }
+  });
+
+  const ctxMouseBar = document.getElementById('mouseBarChart').getContext('2d');
+  if (mouseBarChart) mouseBarChart.destroy();
+  mouseBarChart = new Chart(ctxMouseBar, {
+    type: 'bar',
+    data: {
+      labels: ['Speed', 'Dist', 'Clicks'],
+      datasets: [{
+        data: [
+          (msFeats.speed_mean || 0) / 10,
+          (msFeats.total_dist || 0) / 100,
+          (msFeats.clicks || 0) * 5
+        ],
+        backgroundColor: '#3b82f6'
+      }]
+    },
+    options: { scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+  });
+
+  const ctxMsTrend = document.getElementById('mouseTrendChart').getContext('2d');
+  if (mouseTrendChart) mouseTrendChart.destroy();
+  mouseTrendChart = new Chart(ctxMsTrend, {
+    type: 'line',
+    data: {
+      labels: msScores.map((_, i) => i + 1),
+      datasets: [{ label: 'MS Score', data: msScores, borderColor: '#3b82f6', tension: 0.3, fill: true, backgroundColor: 'rgba(59,130,246,0.1)' }]
+    },
+    options: { scales: { y: { min: 0, max: 1 }, x: { display: false } }, plugins: { legend: { display: false } } }
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────────
+window.onload = () => {
+  appendLog('enroll-log', 'Ready to enroll. Complete both training sessions above.', '');
+  appendLog('verify-log', 'Ready for verification. Login and complete both tests.', '');
+  loadUserListForStats();
+  lucide.createIcons();
+};
+</script>
+</body>
+</html>
